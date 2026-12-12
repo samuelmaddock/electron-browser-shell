@@ -38,6 +38,12 @@ if (process.platform !== 'linux') {
         const result = await browser.crx.exec('runtime.sendNativeMessage', hostApplication, value)
         expect(result).to.deep.equal(value)
       })
+
+      it('sends and receives non-ASCII text', async () => {
+        const value = { json: randomUUID(), text: 'Grüße, 日本語, 🙂' }
+        const result = await browser.crx.exec('runtime.sendNativeMessage', hostApplication, value)
+        expect(result).to.deep.equal(value)
+      })
     })
   })
 }
