@@ -206,11 +206,11 @@ export class NativeMessagingHost {
       return
     }
 
-    const message = JSON.stringify(json)
-    const buffer = Buffer.alloc(4 + message.length)
-    buffer.writeUInt32LE(message.length, 0)
-    buffer.write(message, 4)
-    this.process!.stdin!.write(buffer)
+    // The length prefix counts UTF-8 bytes, not UTF-16 code units.
+    const message = Buffer.from(JSON.stringify(json))
+    const header = Buffer.alloc(4)
+    header.writeUInt32LE(message.length, 0)
+    this.process!.stdin!.write(Buffer.concat([header, message]))
   }
 
   private receive = (data: Buffer) => {

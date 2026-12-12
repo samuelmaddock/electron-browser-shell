@@ -14,12 +14,11 @@ function readMessage() {
 }
 
 function sendMessage(message) {
-  let json = JSON.stringify(message)
-  let buffer = Buffer.alloc(4 + json.length)
-  buffer.writeUInt32LE(json.length, 0)
-  buffer.write(json, 4)
+  let json = Buffer.from(JSON.stringify(message))
+  let header = Buffer.alloc(4)
+  header.writeUInt32LE(json.length, 0)
 
-  fs.writeSync(1, buffer)
+  fs.writeSync(1, Buffer.concat([header, json]))
 }
 
 const message = readMessage()
